@@ -1,0 +1,47 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: operations-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-operations}
+      MYSQL_USER: ${MYSQL_USER:-operations_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-local-development-password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-root-password}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --local-infile=ON
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/bootstrap:/docker-entrypoint-initdb.d:ro
+      - ./database/source:/opt/source:ro
+      - ./database/reports:/opt/reports
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  flyway:
+    image: redgate/flyway:12.11.0-alpine
+    profiles: ["migrations"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      FLYWAY_URL: jdbc:mysql://mysql:3306/operations_flyway_runtime?allowPublicKeyRetrieval=true&useSSL=false
+      FLYWAY_USER: root
+      FLYWAY_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-root-password}
+      FLYWAY_SCHEMAS: operations_flyway_runtime
+      FLYWAY_CONNECT_RETRIES: 30
+      FLYWAY_LOCATIONS: filesystem:/flyway/migrations
+    volumes:
+      - ./backend/src/main/resources/db/migration:/flyway/migrations:ro
+    command: migrate
+
+volumes:
+  mysql-data:

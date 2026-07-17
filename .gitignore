@@ -1,0 +1,7 @@
+.env
+.idea/
+database/source/
+database/imports/
+database/reports/
+*.log
+**/target/
