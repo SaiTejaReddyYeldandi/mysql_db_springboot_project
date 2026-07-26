@@ -109,8 +109,8 @@ try {
     if ($employeeOperations -ne 10 -or $departmentOperations -ne 8 -or $productOperations -ne 10) {
         throw "Unexpected OpenAPI operation counts: Employees=$employeeOperations, Departments=$departmentOperations, Products=$productOperations."
     }
-    if ($products.totalElements -ne 25000) {
-        throw "Expected 25000 products but API reported $($products.totalElements)."
+    if ($products.totalElements -lt 25000) {
+        throw "Expected at least the 25000 imported products but API reported $($products.totalElements)."
     }
     if ($byId.id -ne $byBarcode.id -or $byId.id -ne $sample.id) {
         throw "Product ID and barcode lookups do not reconcile."

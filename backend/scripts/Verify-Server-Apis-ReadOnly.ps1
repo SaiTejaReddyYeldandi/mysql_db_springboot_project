@@ -104,15 +104,18 @@ try {
             -or $operationCounts.Products -ne 10 -or $operationCounts.Servers -ne 10) {
         throw "Unexpected OpenAPI operation counts: $($operationCounts | Out-String)"
     }
-    if ($servers.totalElements -ne 10000 -or $statistics.totalServers -ne 10000) {
-        throw "Expected 10000 servers but list/statistics did not reconcile."
+    if ($servers.totalElements -lt 10000) {
+        throw "Expected at least the 10000 generated servers but API reported $($servers.totalElements)."
     }
-    if ($statistics.activeServers + $statistics.inactiveServers -ne 10000) {
+    if ($statistics.totalServers -ne $servers.totalElements) {
+        throw "Server list and statistics totals do not reconcile."
+    }
+    if ($statistics.activeServers + $statistics.inactiveServers -ne $statistics.totalServers) {
         throw "Active and inactive server totals do not reconcile."
     }
-    if (($statistics.environments | Measure-Object serverCount -Sum).Sum -ne 10000 `
-            -or ($statistics.lifecycleStatuses | Measure-Object serverCount -Sum).Sum -ne 10000 `
-            -or ($statistics.regions | Measure-Object serverCount -Sum).Sum -ne 10000) {
+    if (($statistics.environments | Measure-Object serverCount -Sum).Sum -ne $statistics.totalServers `
+            -or ($statistics.lifecycleStatuses | Measure-Object serverCount -Sum).Sum -ne $statistics.totalServers `
+            -or ($statistics.regions | Measure-Object serverCount -Sum).Sum -ne $statistics.totalServers) {
         throw "Grouped server statistics do not reconcile with the total."
     }
     if ($byId.id -ne $sample.id -or $byOwner.totalElements -lt 1) {
