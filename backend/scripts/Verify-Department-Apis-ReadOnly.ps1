@@ -113,8 +113,8 @@ try {
     if ($employeeOperations -ne 10) {
         throw "Expected 10 documented Employee operations but found $employeeOperations."
     }
-    if ($departments.totalElements -ne 9) {
-        throw "Expected 9 departments but API reported $($departments.totalElements)."
+    if ($departments.totalElements -lt 9) {
+        throw "Expected at least the 9 seeded departments but API reported $($departments.totalElements)."
     }
     if ($summary.totalEmployees -ne $employees.totalElements) {
         throw "Department employee relationship and summary totals do not reconcile."

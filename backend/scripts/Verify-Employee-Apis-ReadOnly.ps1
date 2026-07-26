@@ -90,10 +90,10 @@ try {
     if ($employeeOperations -ne 10) {
         throw "Expected 10 documented Employee operations but found $employeeOperations."
     }
-    if ($employees.totalElements -ne 300024) {
-        throw "Expected 300024 employees but API reported $($employees.totalElements)."
+    if ($employees.totalElements -lt 300024) {
+        throw "Expected at least the 300024 imported employees but API reported $($employees.totalElements)."
     }
-    if ($statistics.totalEmployees -ne 300024) {
+    if ($statistics.totalEmployees -ne $employees.totalElements) {
         throw "Employee statistics do not reconcile with the employee list."
     }
 

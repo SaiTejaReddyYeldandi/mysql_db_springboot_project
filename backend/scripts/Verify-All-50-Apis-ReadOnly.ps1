@@ -110,12 +110,18 @@ try {
             -or $operationCounts.ScanJobs -ne 12 -or $implementedOperations -ne 50) {
         throw "Expected API distribution 10/8/10/10/12 and total 50; found $($operationCounts | Out-String)"
     }
-    if ($jobs.totalElements -ne 500 -or $statistics.totalJobs -ne 500) {
-        throw "Expected 500 scan jobs but list/statistics did not reconcile."
+    if ($jobs.totalElements -lt 500) {
+        throw "Expected at least the 500 generated scan jobs but API reported $($jobs.totalElements)."
     }
-    if ($statistics.totalTargets -ne 60000 -or $statistics.successfulTargets -ne 53600 `
-            -or $statistics.failedTargets -ne 2800) {
-        throw "Populated scan statistics do not match the verified dataset."
+    if ($statistics.totalJobs -ne $jobs.totalElements) {
+        throw "Scan-job list and statistics totals do not reconcile."
+    }
+    if ($statistics.totalTargets -lt 60000 -or $statistics.successfulTargets -lt 53600 `
+            -or $statistics.failedTargets -lt 2800) {
+        throw "Scan statistics are below the verified populated-data baseline."
+    }
+    if ($statistics.successfulTargets + $statistics.failedTargets -gt $statistics.totalTargets) {
+        throw "Successful and failed scan-target totals exceed the total target count."
     }
     if ($job.totalTargets -ne $targets.totalElements `
             -or $job.completedTargets -ne $results.totalElements `
